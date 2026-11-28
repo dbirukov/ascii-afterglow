@@ -106,6 +106,29 @@ TestCase {
         tryCompare(view, "clockText", "00:01\n2024-02-29")
     }
 
+    function test_standalonePreviewUpdatesOnDisplayFrames() {
+        const component = Qt.createComponent("../preview/Main.qml")
+        compare(component.status, Component.Ready, component.errorString())
+        const win = createTemporaryObject(component, testCase)
+        const view = win.contentItem.children.find(item => item.previewMode === true)
+        verify(view)
+        view.mode = "rain"
+        const startingFrame = view.frames
+        const startingCallbacks = view.callbacks
+        tryVerify(() => view.frames >= startingFrame + 12, 700)
+        compare(view.callbacks, startingCallbacks)
+        view.paused = true
+        const pausedFrame = view.frames
+        wait(120)
+        compare(view.frames, pausedFrame)
+        view.paused = false
+        tryVerify(() => view.frames > pausedFrame + 1)
+        view.mode = "quiet-clock"
+        const quietFrame = view.frames
+        wait(120)
+        compare(view.frames, quietFrame)
+    }
+
     function test_switching() {
         const win = createTemporaryObject(viewWindow, testCase)
         const view = win.view

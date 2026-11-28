@@ -63,6 +63,16 @@ TestCase {
         compare(view.rowModel.get(0).glyphs.trim(), "")
     }
 
+    function test_gridFillsWideViewport() {
+        const view = createTemporaryObject(gridView, this, { width: 1600, height: 720 })
+        verify(view.cols * view.columnPitch < view.width)
+        view.fillViewport = true
+        compare(view.cols * view.columnPitch, view.width)
+        compare(view.rows * view.rowPitch, view.height)
+        compare(view.cellAspect, view.columnPitch / view.rowPitch)
+        verify(view.renderFont.letterSpacing > 0)
+    }
+
     function test_deadlines() {
         const scheduler = Scheduler.createScheduler()
         compare(scheduler.tick(59900, 4).delay, 100)

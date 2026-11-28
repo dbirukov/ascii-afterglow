@@ -41,6 +41,7 @@ ApplicationWindow {
 
     Ui.Afterglow {
         anchors.fill: parent
+        previewMode: true
         mode: scenePicker.currentValue ?? "torus"
         paletteName: palettePicker.currentText.toLowerCase()
         paused: pause.checked

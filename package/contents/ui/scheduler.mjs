@@ -11,7 +11,7 @@ export function createScheduler() {
         suspend() {
             previous = null;
         },
-        tick(now, fps, force = false, hasClock = true) {
+        tick(now, fps, force = false, hasClock = true, everyFrame = false) {
             if (previous !== null) {
                 const delta = now - previous;
                 // QML provides wall time here. Bound discontinuities from time corrections.
@@ -19,9 +19,9 @@ export function createScheduler() {
             }
 
             const period = fps ? 1000 / fps : Infinity;
-            const draw = fps > 0 && (force || previous === null || elapsed >= sceneDue);
+            const draw = fps > 0 && (everyFrame || force || previous === null || elapsed >= sceneDue);
             if (draw) {
-                if (force || previous === null)
+                if (everyFrame || force || previous === null)
                     sceneDue = elapsed + period;
                 else
                     sceneDue += period * (1 + Math.floor((elapsed - sceneDue) / period));

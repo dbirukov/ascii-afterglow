@@ -11,6 +11,7 @@ Rectangle {
     property string paletteName: "green"
     property string clockSource: "built-in"
     property bool paused: false
+    property bool previewMode: false
     property bool diagnostics: false
     property double seed: 372042
     property var catalog: Catalog.scenes
@@ -18,6 +19,7 @@ Rectangle {
     readonly property bool running: visible && !paused && Window.window !== null
         && Window.window.visibility !== Window.Hidden && Window.window.visibility !== Window.Minimized
     readonly property var scene: catalog.find(entry => entry.id === mode)
+    readonly property bool frameDriven: previewMode && running && !!scene && !failed
     readonly property color foreground: paletteName === "amber" ? "#DBAD62"
         : paletteName === "cyan" ? "#81BFBF" : "#64B878"
     readonly property bool builtInClock: clockSource !== "host"
@@ -40,7 +42,8 @@ Rectangle {
             return
         const now = wallNow()
         const activeScene = failedModes.includes(mode) ? null : scene
-        const tick = scheduler.tick(now, activeScene ? activeScene.fps : 0, force, builtInClock)
+        const renderEveryFrame = previewMode && !!activeScene
+        const tick = scheduler.tick(now, activeScene ? activeScene.fps : 0, force, builtInClock, renderEveryFrame)
         if (tick.clock) {
             const local = new Date(now)
             clock.text = Qt.formatTime(local, "HH:mm") + "\n" + Qt.formatDate(local, "yyyy-MM-dd")
@@ -57,7 +60,7 @@ Rectangle {
                 return
             }
         }
-        if (tick.delay > 0) {
+        if (!renderEveryFrame && tick.delay > 0) {
             deadline.interval = tick.delay
             deadline.restart()
         } else {
@@ -102,8 +105,22 @@ Rectangle {
         }
     }
 
+    FrameAnimation {
+        running: root.frameDriven
+        onTriggered: root.dispatch(false)
+    }
+
+    Rectangle {
+        anchors.fill: clock
+        anchors.margins: -5
+        color: "black"
+        visible: root.previewMode && clock.visible
+        z: 1
+    }
+
     Text {
         id: clock
+        z: 2
         visible: root.builtInClock
         x: root.rightCorner ? root.width - width - root.margin : root.margin
         y: root.margin
@@ -116,10 +133,12 @@ Rectangle {
 
     Components.GridView {
         id: grid
-        x: root.margin
-        y: clock.visible ? Math.min(root.height, clock.y + clock.height + root.margin) : root.margin
-        width: Math.max(0, root.width - 2 * root.margin)
-        height: Math.max(0, root.height - y - root.margin)
+        x: root.previewMode ? 0 : root.margin
+        y: root.previewMode ? 0 : clock.visible
+            ? Math.min(root.height, clock.y + clock.height + root.margin) : root.margin
+        width: root.previewMode ? root.width : Math.max(0, root.width - 2 * root.margin)
+        height: root.previewMode ? root.height : Math.max(0, root.height - y - root.margin)
+        fillViewport: root.previewMode
         foreground: root.foreground
         visible: root.scene !== undefined && !root.failed
         onColsChanged: root.dispatch(true)

@@ -6,10 +6,20 @@ Item {
     id: root
 
     property color foreground: "#64B878"
+    property bool fillViewport: false
     property string fontFamily: "monospace"
     readonly property int cols: Math.max(0, Math.min(96, Math.floor(width / metrics.advanceWidth("M"))))
     readonly property int rows: Math.max(0, Math.min(40, Math.floor(height / metrics.lineSpacing)))
-    readonly property real cellAspect: metrics.advanceWidth("M") / metrics.lineSpacing
+    readonly property real columnPitch: fillViewport && cols > 0 ? width / cols : metrics.advanceWidth("M")
+    readonly property real rowPitch: fillViewport && rows > 0 ? height / rows : metrics.lineSpacing
+    readonly property real cellAspect: columnPitch / rowPitch
+    readonly property font renderFont: fillViewport ? Qt.font({
+        family: rowFont.font.family,
+        pixelSize: rowFont.font.pixelSize,
+        kerning: false,
+        features: rowFont.font.features,
+        letterSpacing: columnPitch - metrics.advanceWidth("M")
+    }) : rowFont.font
     readonly property alias rowModel: lines
     property var buffer
     property int bufferCols: 0
@@ -56,15 +66,17 @@ Item {
 
     Column {
         anchors.centerIn: parent
+        width: root.fillViewport ? root.width : implicitWidth
 
         Repeater {
             model: lines
             Text {
                 required property string glyphs
-                height: metrics.lineSpacing
+                height: root.rowPitch
+                verticalAlignment: root.fillViewport ? Text.AlignVCenter : Text.AlignTop
                 text: glyphs
                 color: root.foreground
-                font: rowFont.font
+                font: root.renderFont
                 textFormat: Text.PlainText
                 wrapMode: Text.NoWrap
             }
