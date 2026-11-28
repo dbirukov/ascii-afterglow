@@ -20,9 +20,12 @@ Rectangle {
     readonly property var scene: catalog.find(entry => entry.id === mode)
     readonly property color foreground: paletteName === "amber" ? "#DBAD62"
         : paletteName === "cyan" ? "#81BFBF" : "#64B878"
+    readonly property bool builtInClock: clockSource !== "host"
+    readonly property real margin: Math.min(12, Math.floor(Math.min(width, height) / 12))
     readonly property alias clockText: clock.text
     readonly property var rowModel: grid.rowModel
-    property bool failed: false
+    readonly property bool failed: failedModes.includes(mode)
+    property var failedModes: []
     property bool ready: false
     property int callbacks: 0
     property int frames: 0
@@ -36,8 +39,8 @@ Rectangle {
         if (!ready || !running)
             return
         const now = wallNow()
-        const activeScene = failed ? null : scene
-        const tick = scheduler.tick(now, activeScene ? activeScene.fps : 0, force)
+        const activeScene = failedModes.includes(mode) ? null : scene
+        const tick = scheduler.tick(now, activeScene ? activeScene.fps : 0, force, builtInClock)
         if (tick.clock) {
             const local = new Date(now)
             clock.text = Qt.formatTime(local, "HH:mm") + "\n" + Qt.formatDate(local, "yyyy-MM-dd")
@@ -48,22 +51,27 @@ Rectangle {
             if (tick.draw)
                 frames++
             if (error) {
-                failed = true
+                failedModes = failedModes.concat(mode)
                 console.warn("ASCII Afterglow: " + mode + ": " + error)
                 dispatch(true)
                 return
             }
         }
-        deadline.interval = tick.delay
-        deadline.restart()
+        if (tick.delay > 0) {
+            deadline.interval = tick.delay
+            deadline.restart()
+        } else {
+            deadline.stop()
+        }
     }
 
     onSceneChanged: {
-        failed = false
         scheduler = Scheduler.createScheduler()
         grid.render(null, 0, seed)
         dispatch(true)
     }
+
+    onBuiltInClockChanged: dispatch(true)
 
     onRunningChanged: {
         if (running) {
@@ -96,22 +104,22 @@ Rectangle {
 
     Text {
         id: clock
-        visible: root.clockSource !== "host"
-        x: root.rightCorner ? root.width - width - 12 : 12
-        y: 12
+        visible: root.builtInClock
+        x: root.rightCorner ? root.width - width - root.margin : root.margin
+        y: root.margin
         color: root.foreground
         font.family: "monospace"
-        font.pixelSize: Math.max(8, Math.min(34, Math.floor(root.width / 9), Math.floor(root.height / 5)))
+        font.pixelSize: Math.max(1, Math.floor(Math.min(34, (root.width - 2 * root.margin) / 7, root.height / 4)))
         textFormat: Text.PlainText
         wrapMode: Text.NoWrap
     }
 
     Components.GridView {
         id: grid
-        x: 12
-        y: clock.visible ? Math.min(root.height, clock.y + clock.height + 8) : 12
-        width: Math.max(0, root.width - 24)
-        height: Math.max(0, root.height - y - 12)
+        x: root.margin
+        y: clock.visible ? Math.min(root.height, clock.y + clock.height + root.margin) : root.margin
+        width: Math.max(0, root.width - 2 * root.margin)
+        height: Math.max(0, root.height - y - root.margin)
         foreground: root.foreground
         visible: root.scene !== undefined && !root.failed
         onColsChanged: root.dispatch(true)

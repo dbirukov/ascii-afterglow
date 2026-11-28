@@ -71,4 +71,56 @@ TestCase {
         for (let row = 0; row < view.rowModel.count; row++)
             compare(view.rowModel.get(row).glyphs.trim(), "")
     }
+
+    function test_quietAndFailure() {
+        const win = createTemporaryObject(viewWindow, testCase)
+        const view = win.view
+        const fixture = { id: "broken", fps: 6, draw: (frame, put) => {
+            put(0, 0, "*")
+            throw new Error("fixture")
+        }}
+        view.catalog = Catalog.scenes.concat([fixture])
+        ignoreWarning("ASCII Afterglow: broken: Error: fixture")
+        view.mode = "broken"
+        tryCompare(view, "failed", true)
+        for (let row = 0; row < view.rowModel.count; row++)
+            compare(view.rowModel.get(row).glyphs.trim(), "")
+        view.mode = "obsolete"
+        const frames = view.frames
+        view.mode = "broken"
+        verify(view.failed)
+        compare(view.frames, frames)
+        view.mode = "obsolete"
+        view.paletteName = "obsolete"
+        compare(view.foreground, "#64b878")
+        compare(view.clockText, "23:59\n2024-02-28")
+        view.clockSource = "host"
+        const callbacks = view.callbacks
+        wait(220)
+        compare(view.callbacks, callbacks)
+        view.clockSource = "built-in"
+        win.testTime += 120000
+        win.hide()
+        tryCompare(view, "running", false)
+        win.show()
+        tryCompare(view, "clockText", "00:01\n2024-02-29")
+    }
+
+    function test_switching() {
+        const win = createTemporaryObject(viewWindow, testCase)
+        const view = win.view
+        const choices = Catalog.choices()
+        for (let round = 0; round < 100; round++) {
+            const selected = choices[round % choices.length]
+            view.mode = selected.id
+            view.paletteName = ["green", "amber", "cyan"][round % 3]
+            if (selected.id === "quiet-clock") {
+                for (let row = 0; row < view.rowModel.count; row++)
+                    compare(view.rowModel.get(row).glyphs.trim(), "")
+            } else {
+                verify(!view.failed)
+            }
+        }
+        compare(view.foreground, "#64b878")
+    }
 }

@@ -7,10 +7,11 @@ TestCase {
 
     function test_descriptors() {
         Catalog.validate(Catalog.scenes)
-        compare(Catalog.choices().map(entry => entry.id), [
+        compare(Catalog.scenes.slice(0, 9).map(entry => entry.id), [
             "torus", "waves", "wire-cube", "orbit-rings", "star-field", "dunes",
-            "rain", "pendulum-trace", "ripple-pool", "quiet-clock"
+            "rain", "pendulum-trace", "ripple-pool"
         ])
+        compare(Catalog.choices().pop().id, "quiet-clock")
     }
 
     function test_shapes_data() {

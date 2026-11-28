@@ -71,12 +71,15 @@ TestCase {
         verify(!midnight.draw)
         const late = scheduler.tick(60600, 4)
         compare(late.elapsedSeconds, 0.7)
-        compare(late.delay, 250)
+        compare(late.delay, 50)
         scheduler.suspend()
         const wake = scheduler.tick(900000, 4)
         verify(wake.draw && wake.clock)
         compare(wake.elapsedSeconds, late.elapsedSeconds)
         compare(scheduler.tick(900001, 0).delay, 59999)
+        compare(scheduler.tick(900001, 0, true, false).delay, 0)
+        const correction = scheduler.tick(300000, 4, true)
+        compare(correction.elapsedSeconds, 0.701)
     }
 
     function verifyException(callback) {

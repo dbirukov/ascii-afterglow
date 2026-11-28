@@ -11,7 +11,7 @@ export function createScheduler() {
         suspend() {
             previous = null;
         },
-        tick(now, fps, force = false) {
+        tick(now, fps, force = false, hasClock = true) {
             if (previous !== null) {
                 const delta = now - previous;
                 // QML provides wall time here. Bound discontinuities from time corrections.
@@ -20,15 +20,20 @@ export function createScheduler() {
 
             const period = fps ? 1000 / fps : Infinity;
             const draw = fps > 0 && (force || previous === null || elapsed >= sceneDue);
-            if (draw)
-                sceneDue = elapsed + period;
+            if (draw) {
+                if (force || previous === null)
+                    sceneDue = elapsed + period;
+                else
+                    sceneDue += period * (1 + Math.floor((elapsed - sceneDue) / period));
+            }
             const minuteIndex = Math.floor(now / minute);
-            const clock = force || previous === null || minuteIndex !== minuteSeen;
+            const clock = hasClock && (force || previous === null || minuteIndex !== minuteSeen);
             minuteSeen = minuteIndex;
             previous = now;
-            remaining = Math.max(1, Math.ceil(Math.min(sceneDue - elapsed, minute - now % minute)));
-            if (!fps)
-                remaining = minute - now % minute;
+            const nextScene = fps ? sceneDue - elapsed : Infinity;
+            const nextClock = hasClock ? minute - now % minute : Infinity;
+            const next = Math.min(nextScene, nextClock);
+            remaining = Number.isFinite(next) ? Math.max(1, Math.ceil(next)) : 0;
             return { draw, clock, elapsedSeconds: elapsed / 1000, delay: remaining };
         }
     };
