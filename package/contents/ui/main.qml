@@ -7,6 +7,7 @@ WallpaperItem {
     Afterglow {
         anchors.fill: parent
         mode: wallpaper.configuration?.Animate === true ? wallpaper.configuration.Scene : "quiet-clock"
+        sceneFpsOverride: wallpaper.configuration?.SmoothAnimation === true ? 30 : 0
         paletteName: wallpaper.configuration?.Palette ?? "green"
         clockSource: wallpaper.configuration?.ClockSource === "built-in" ? "built-in" : "host"
     }

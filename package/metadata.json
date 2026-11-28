@@ -4,7 +4,7 @@
         "Id": "local.asciiafterglow",
         "Name": "ASCII Afterglow",
         "Description": "Terminal-style procedural artwork and clock",
-        "Version": "0.2.0",
+        "Version": "0.2.1",
         "License": "MIT"
     }
 }

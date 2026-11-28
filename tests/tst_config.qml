@@ -24,9 +24,20 @@ TestCase {
         const palette = choose("green")
         const clock = choose("host")
         verify(scene && palette && clock)
+        const smooth = findChild(form, "smoothAnimation")
+        verify(smooth)
+        compare(form.cfg_SmoothAnimation, false)
+        compare(smooth.enabled, false)
         compare(scene.enabled, false)
         form.cfg_Animate = true
         compare(scene.enabled, true)
+        compare(smooth.enabled, true)
+        smooth.checked = true
+        compare(form.cfg_SmoothAnimation, true)
+        form.cfg_Scene = "quiet-clock"
+        compare(smooth.enabled, false)
+        form.cfg_Scene = "torus"
+        compare(smooth.enabled, true)
         scene.incrementCurrentIndex()
         scene.activated(scene.currentIndex)
         compare(form.cfg_Scene, "waves")

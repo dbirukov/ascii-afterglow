@@ -92,6 +92,15 @@ TestCase {
         compare(correction.elapsedSeconds, 0.701)
     }
 
+    function test_smoothDeadline() {
+        const scheduler = Scheduler.createScheduler()
+        compare(scheduler.tick(0, 30, true, false).delay, 34)
+        verify(!scheduler.tick(32, 30, false, false).draw)
+        const next = scheduler.tick(34, 30, false, false)
+        verify(next.draw)
+        compare(next.delay, 33)
+    }
+
     function verifyException(callback) {
         let threw = false
         try { callback() } catch (error) { threw = true }

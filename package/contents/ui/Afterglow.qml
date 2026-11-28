@@ -12,6 +12,7 @@ Rectangle {
     property string clockSource: "built-in"
     property bool paused: false
     property bool previewMode: false
+    property int sceneFpsOverride: 0
     property bool diagnostics: false
     property double seed: 372042
     property var catalog: Catalog.scenes
@@ -43,7 +44,8 @@ Rectangle {
         const now = wallNow()
         const activeScene = failedModes.includes(mode) ? null : scene
         const renderEveryFrame = previewMode && !!activeScene
-        const tick = scheduler.tick(now, activeScene ? activeScene.fps : 0, force, builtInClock, renderEveryFrame)
+        const fps = activeScene ? (sceneFpsOverride || activeScene.fps) : 0
+        const tick = scheduler.tick(now, fps, force, builtInClock, renderEveryFrame)
         if (tick.clock) {
             const local = new Date(now)
             clock.text = Qt.formatTime(local, "HH:mm") + "\n" + Qt.formatDate(local, "yyyy-MM-dd")
@@ -75,6 +77,7 @@ Rectangle {
     }
 
     onBuiltInClockChanged: dispatch(true)
+    onSceneFpsOverrideChanged: dispatch(true)
 
     onRunningChanged: {
         if (running) {

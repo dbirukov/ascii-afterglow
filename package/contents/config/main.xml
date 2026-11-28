@@ -14,5 +14,8 @@
         <entry name="Animate" type="Bool">
             <default>false</default>
         </entry>
+        <entry name="SmoothAnimation" type="Bool">
+            <default>false</default>
+        </entry>
     </group>
 </kcfg>

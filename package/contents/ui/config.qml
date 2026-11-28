@@ -12,6 +12,7 @@ Kirigami.FormLayout {
     property string cfg_Palette: "green"
     property string cfg_ClockSource: "host"
     property alias cfg_Animate: animate.checked
+    property alias cfg_SmoothAnimation: smooth.checked
 
     ComboBox {
         Kirigami.FormData.label: qsTr("Scene")
@@ -54,5 +55,12 @@ Kirigami.FormLayout {
     CheckBox {
         id: animate
         text: qsTr("Enable experimental animation on the lock screen")
+    }
+
+    CheckBox {
+        id: smooth
+        objectName: "smoothAnimation"
+        enabled: animate.checked && root.cfg_Scene !== "quiet-clock"
+        text: qsTr("Smooth animation (30 fps target)")
     }
 }
