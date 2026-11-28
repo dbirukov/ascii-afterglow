@@ -1,15 +1,37 @@
 # ASCII Afterglow
 
-A proposed terminal-style screensaver for KDE Plasma 6. A green torus turns on a black field of characters, with the local time and date readable at a glance. Choose a waving surface, another scene, or a quiet clock. The project is currently an implementation plan.
+ASCII Afterglow is a KDE Plasma 6 lock-screen wallpaper and standalone preview. It draws nine procedural ASCII scenes and a quiet clock using the system monospace font. KDE manages locking, authentication and display power. The wallpaper begins when KDE shows the lock screen.
 
-Start with a **Plasma lock-screen wallpaper** in QML and JavaScript. KDE already handles idle locking, authentication and display power. The wallpaper only draws. This delivers animation from the moment KDE shows its lock screen until the display sleeps. Anyone who wants animation *before* their configured lock time would need the separate idle-window approach described in the research.
+**Release status.** Version 0.2.0 was tested with Plasma 6.6.6, KScreenLocker 6.6.5 and Qt 6.10.2. Lock-screen animation is opt-in. It continued after a virtual Wayland DPMS-off request, so sleeping-output quiescence and power targets remain open. The standalone preview starts with the torus. See [qualification results](docs/qualification-0.2.0.md) for tested paths and remaining hardware checks.
 
-- [Platform and engine research](docs/research.md) compares KDE integration, terminal and graphical approaches.
-- [Visual and rendering specification](docs/design.md) defines ten selectable modes, timing and settings.
-- [Scene plugin guide](docs/scene-plugins.md) defines the extension API, compares Lua and JavaScript, and walks through adding a scene.
-- [Implementation milestones](docs/plan.md) gives the build order, acceptance gates and recovery paths.
-- [Functional and energy tests](docs/validation.md) defines how to qualify a release and report consumption.
+## Install on Plasma 6
 
-The initial target is Plasma 6 on Wayland with Breeze. The design uses the system monospace font and original procedural graphics. No online account, downloaded art or external data feed is required.
+Use a Plasma 6 Wayland session with Breeze, KPackage 6 and the distro's Qt Quick, Plasma and Kirigami QML imports. The tested toolchain is listed above. If building from source, run `./scripts/package.sh` with Node.js and Python 3 to create the ZIP.
+
+```sh
+kpackagetool6 --type Plasma/Wallpaper --install ./dist/ascii-afterglow-0.2.0.zip
+kpackagetool6 --type Plasma/Wallpaper --show local.asciiafterglow
+```
+
+In **System Settings → Security & Privacy → Screen Locking → Appearance**, record your previous wallpaper, choose **ASCII Afterglow** and apply. By default it supplies a black backdrop for the lock screen's own clock. For a test session, select **Enable experimental animation on the lock screen**, then choose a scene. Choose green, amber or pale cyan and either the lock-screen clock or the built-in 24-hour clock. The built-in clock adds its own text while KDE still controls the shell's clock and prompt. Try **Quiet clock** for reduced motion.
+
+For a newer version, substitute its ZIP into the upgrade command. To remove ASCII Afterglow, select and apply your previous wallpaper first.
+
+```sh
+kpackagetool6 --type Plasma/Wallpaper --upgrade ./dist/ascii-afterglow-0.2.0.zip
+kpackagetool6 --type Plasma/Wallpaper --remove local.asciiafterglow
+```
+
+## Preview and test
+
+Use the Qt 6 tools `qml`, `qmltestrunner` and `qmllint`. These may be in the Qt 6 bin directory outside PATH. On Ubuntu 26.04, `qml-qt6` provides the preview tool and `qt6-declarative-dev-tools` provides the test runner and linter. The preview needs Qt Quick Controls and Layouts. The configuration test needs Kirigami. Lint also resolves the Plasma QML imports.
+
+```sh
+qml preview/Main.qml
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmltestrunner -input tests
+qmllint package/contents/ui/*.qml preview/Main.qml
+```
+
+The preview lets you select all ten modes, change palette, resize and pause or resume. Scene authors can add a v1 JavaScript module to the catalog and rebuild the package. See the [scene plugin guide](docs/scene-plugins.md) for the contract and a worked example.
 
 Released under the [MIT License](LICENSE).

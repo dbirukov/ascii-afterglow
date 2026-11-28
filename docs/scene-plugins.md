@@ -13,7 +13,7 @@ Use one JavaScript ES module per animated scene. Ship reviewed modules inside th
 
 ## Version 1 drawing contract
 
-Place modules under `package/contents/ui/scenes/`. A sibling `catalog.mjs` imports each named module using a literal relative path and lists its exported descriptor. Both chooser and preview consume this catalog. Persist the stable ID in settings. Labels can change; published IDs stay stable. Reserve `quiet-clock` for the built-in fallback, which requires no scene code.
+Place modules under `package/contents/ui/scenes/`. The parent directory’s `catalog.mjs` imports each named module using a literal relative path and lists its exported descriptor. Both chooser and preview consume this catalog. Persist the stable ID in settings. Labels can change; published IDs stay stable. Reserve `quiet-clock` for the built-in fallback, which requires no scene code.
 
 Each module exports `scene` with integer `apiVersion: 1`, unique lowercase hyphenated ID, display label, integer `fps` from 1 through 6, and `draw(frame, put)`. The host may lower the frame rate. The frame exposes integer `cols`, `rows`, unsigned 32-bit `seed`, nonnegative active `elapsedSeconds`, and `cellAspect` (glyph width divided by line height). The host supplies the drawable area after reserving clock space. The module calculates a complete frame from these values. Scene time skips missed updates while visible and freezes during suspension.
 
@@ -38,8 +38,8 @@ export const scene = {
 
 1. Save the module as `scenes/star-sweep.mjs`. Import its descriptor in the catalog and append it to the ordered list. Do not edit the stock ten modes to try the example.
 2. Add a golden grid test. A 5 × 3 frame at four seconds has a single star at (2, 1). Run the same fixture twice and interleave draws at two output sizes to catch shared state.
-3. Open the planned preview, select the scene, resize it and suspend/resume. Check visible cadence and sleeping-output callbacks using the same protocol as a bundled scene.
-4. Install the updated wallpaper in a disposable profile using the [package walkthrough](plan.md), select the new entry, relock, and verify that the selection survives restart.
+3. Run `qml preview/Main.qml`, select the scene, resize it and suspend/resume. Check visible cadence and sleeping-output callbacks using the same protocol as a bundled scene.
+4. Increase the package version, run `./scripts/package.sh`, and install or upgrade the resulting ZIP in a disposable profile using the [install instructions](../README.md#install-on-plasma-6), select the new entry, relock, and verify that the selection survives restart.
 
 ## Failure and trust boundaries
 
