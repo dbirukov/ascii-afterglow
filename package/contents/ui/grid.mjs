@@ -10,14 +10,15 @@ export function createGrid(cols, rows) {
             cells.fill(" ");
             brightness.fill(3);
             let hasShading = false;
+            const allowedGlyph = scene?.glyphStyle === "mirrored-kana"
+                ? /^[ -~\uff65-\uff9d]$/ : /^[ -~]$/;
             const frame = { cols, rows, elapsedSeconds, seed: seed >>> 0, cellAspect };
             let failure = null;
             try {
                 if (scene) {
                     scene.draw(frame, (x, y, glyph, intensity = 3) => {
                         if (!Number.isInteger(x) || !Number.isInteger(y)
-                            || typeof glyph !== "string" || glyph.length !== 1
-                            || glyph.charCodeAt(0) < 32 || glyph.charCodeAt(0) > 126
+                            || typeof glyph !== "string" || glyph.length !== 1 || !allowedGlyph.test(glyph)
                             || !Number.isInteger(intensity) || intensity < 1 || intensity > 3)
                             throw new TypeError("Invalid scene cell");
                         if (x >= 0 && x < cols && y >= 0 && y < rows) {

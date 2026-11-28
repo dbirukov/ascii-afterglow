@@ -51,6 +51,18 @@ TestCase {
         compare(grid.render(throwing, 0, 0, 0.5).lines, ["   "])
     }
 
+    function test_halfWidthKanaOptIn() {
+        const grid = Grid.createGrid(4, 1)
+        const scene = { draw: (frame, put) => put(0, 0, "ｶ", 2) }
+        verify(grid.render(scene, 0, 0, 0.5).failure)
+        scene.glyphStyle = "mirrored-kana"
+        const result = grid.render(scene, 0, 0, 0.5)
+        compare(result.lines, ["ｶ   "])
+        compare(result.shades, ["2333"])
+        scene.draw = (frame, put) => put(0, 0, "カ")
+        verify(grid.render(scene, 0, 0, 0.5).failure)
+    }
+
     function test_shading() {
         const grid = Grid.createGrid(4, 1)
         const shaded = { draw: (frame, put) => {

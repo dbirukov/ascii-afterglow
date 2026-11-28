@@ -139,6 +139,7 @@ Rectangle {
         id: grid
         anchors.fill: parent
         fillViewport: true
+        mirroredKana: root.scene?.glyphStyle === "mirrored-kana"
         foreground: root.foreground
         visible: root.scene !== undefined && !root.failed
         onColsChanged: root.dispatch(true)

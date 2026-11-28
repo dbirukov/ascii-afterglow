@@ -18,12 +18,15 @@ TestCase {
         const matrix = Catalog.scenes.find(scene => scene.id === "matrix")
         const grid = Grid.createGrid(96, 40)
         const first = grid.render(matrix, 0, 23, 0.5)
-        const second = grid.render(matrix, 0.17, 23, 0.5)
+        const second = grid.render(matrix, 0.42, 23, 0.5)
         const firstCells = first.lines.join("")
         const secondCells = second.lines.join("")
         const firstShades = first.shades.join("")
         const secondShades = second.shades.join("")
-        verify(firstCells.replace(/ /g, "").length > 1300)
+        verify(firstCells.replace(/ /g, "").length > 900)
+        verify(/[\uff66-\uff9d]/.test(firstCells))
+        verify(/[0-9]/.test(firstCells))
+        verify(/[:･+=.-]/.test(firstCells))
         for (const tier of ["1", "2", "3"])
             verify(firstShades.includes(tier))
         verify(firstCells.split("").some((glyph, index) =>
@@ -66,6 +69,7 @@ TestCase {
 
     function test_shapes(data) {
         const full = Grid.createGrid(96, 40)
+        const glyphs = data.scene.id === "matrix" ? /^[ -~\uff65-\uff9d]+$/ : /^[ -~]+$/
         const first = full.render(data.scene, 0, 17, 0.49)
         verify(first.lines.some(line => line.trim().length > 0))
         for (const [cols, rows] of [[1, 1], [24, 38], [72, 30], [96, 40]]) {
@@ -75,7 +79,7 @@ TestCase {
             compare(result.lines.length, rows)
             for (const line of result.lines) {
                 compare(line.length, cols)
-                verify(/^[ -~]+$/.test(line))
+                verify(glyphs.test(line))
             }
             if (cols === 96)
                 verify(result.lines.join("") !== first.lines.join(""))

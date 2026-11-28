@@ -20,6 +20,7 @@ export function validate(catalog) {
             || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(scene.id) || ids.has(scene.id)
             || typeof scene.label !== "string" || !scene.label.trim()
             || !Number.isInteger(scene.fps) || scene.fps < 1 || scene.fps > 6
+            || (scene.glyphStyle !== undefined && scene.glyphStyle !== "mirrored-kana")
             || typeof scene.draw !== "function")
             throw new Error("Invalid scene descriptor: " + scene.id);
         ids.add(scene.id);

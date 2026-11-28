@@ -7,6 +7,7 @@ Item {
 
     property color foreground: "#64B878"
     property bool fillViewport: false
+    property bool mirroredKana: false
     property string fontFamily: "monospace"
     readonly property int cols: Math.max(0, Math.min(96, Math.floor(width / metrics.advanceWidth("M"))))
     readonly property int rows: Math.max(0, Math.min(40, Math.floor(height / metrics.lineSpacing)))
@@ -57,7 +58,7 @@ Item {
     Text {
         id: rowFont
         visible: false
-        font.family: root.fontFamily
+        font.family: root.mirroredKana ? "Noto Sans Mono CJK JP" : root.fontFamily
         font.pixelSize: Math.max(8, Math.floor(Math.min(root.width / 59, root.height / 48)))
         font.kerning: false
         font.features: { "liga": 0, "clig": 0, "calt": 0 }
@@ -75,7 +76,12 @@ Item {
     }
 
     Column {
+        id: artwork
         anchors.centerIn: parent
+        transform: Scale {
+            origin.x: artwork.width / 2
+            xScale: root.mirroredKana ? -1 : 1
+        }
 
         Repeater {
             model: lines
