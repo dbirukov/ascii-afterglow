@@ -1,4 +1,7 @@
-export const scenes = [];
+import { scene as torus } from "./scenes/torus.mjs";
+import { scene as waves } from "./scenes/waves.mjs";
+
+export const scenes = [torus, waves];
 
 export function validate(catalog) {
     const ids = new Set(["quiet-clock"]);
