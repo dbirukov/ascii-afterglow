@@ -7,7 +7,7 @@ Kirigami.FormLayout {
     id: root
 
     property var parentLayout
-    twinFormLayouts: parentLayout
+    twinFormLayouts: parentLayout ?? []
     property string cfg_Scene: "torus"
     property string cfg_Palette: "green"
     property string cfg_ClockSource: "host"
@@ -20,8 +20,8 @@ Kirigami.FormLayout {
         textRole: "label"
         valueRole: "id"
         currentIndex: {
-            const index = indexOfValue(root.cfg_Scene)
-            return index >= 0 ? index : indexOfValue("quiet-clock")
+            const index = model.findIndex(entry => entry.id === root.cfg_Scene)
+            return index >= 0 ? index : model.length - 1
         }
         onActivated: root.cfg_Scene = currentValue
     }
@@ -35,7 +35,7 @@ Kirigami.FormLayout {
         ]
         textRole: "label"
         valueRole: "value"
-        currentIndex: Math.max(0, indexOfValue(root.cfg_Palette))
+        currentIndex: Math.max(0, model.findIndex(entry => entry.value === root.cfg_Palette))
         onActivated: root.cfg_Palette = currentValue
     }
 
@@ -47,7 +47,7 @@ Kirigami.FormLayout {
         ]
         textRole: "label"
         valueRole: "value"
-        currentIndex: Math.max(0, indexOfValue(root.cfg_ClockSource))
+        currentIndex: Math.max(0, model.findIndex(entry => entry.value === root.cfg_ClockSource))
         onActivated: root.cfg_ClockSource = currentValue
     }
 
