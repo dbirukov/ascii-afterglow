@@ -1,0 +1,87 @@
+import QtQuick
+import QtTest
+import "../package/contents/ui" as Ui
+import "../package/contents/ui/grid.mjs" as Grid
+import "../package/contents/ui/catalog.mjs" as Catalog
+import "../package/contents/ui/scheduler.mjs" as Scheduler
+import "fixtures/star-sweep.mjs" as Fixture
+
+TestCase {
+    name: "Grid"
+
+    Component {
+        id: gridView
+        Ui.GridView { width: 3840; height: 2160; fontFamily: "DejaVu Sans Mono" }
+    }
+
+    function test_fixture() {
+        Catalog.validate(Catalog.scenes.concat([Fixture.scene]))
+        verifyException(() => Catalog.validate([Fixture.scene, Fixture.scene]))
+        const first = Grid.createGrid(5, 3)
+        const second = Grid.createGrid(1, 1)
+        const golden = ["     ", "  *  ", "     "]
+        compare(first.render(Fixture.scene, 4, 7, 0.5).lines, golden)
+        compare(second.render(Fixture.scene, 0, 8, 0.5).lines, ["*"])
+        compare(first.render(Fixture.scene, 4, 7, 0.5).lines, golden)
+    }
+
+    function test_cellContract() {
+        const grid = Grid.createGrid(3, 1)
+        const scene = { draw: (frame, put) => {
+            put(-1, 0, "X")
+            put(0, 0, "X")
+            put(0, 0, "<")
+            put(1, 0, "&")
+            put(2, 0, ">")
+        }}
+        compare(grid.render(scene, 0, 0, 0.5).lines, ["<&>"])
+        for (const glyph of ["xx", "\n", "é", 7]) {
+            const invalid = { draw: (frame, put) => {
+                put(0, 0, "*")
+                put(1, 0, glyph)
+            }}
+            const result = grid.render(invalid, 0, 0, 0.5)
+            verify(result.failure)
+            compare(result.lines, ["   "])
+        }
+        const throwing = { draw: (frame, put) => {
+            put(0, 0, "*")
+            throw new Error("fixture")
+        }}
+        compare(grid.render(throwing, 0, 0, 0.5).lines, ["   "])
+    }
+
+    function test_gridView() {
+        const view = createTemporaryObject(gridView, this)
+        verify(view.cols <= 96 && view.rows <= 40 && view.cellAspect > 0)
+        compare(view.render(Fixture.scene, 4, 0), null)
+        compare(view.rowModel.count, view.rows)
+        view.width = 220
+        view.height = 100
+        view.render(null, 0, 0)
+        compare(view.rowModel.count, view.rows)
+        compare(view.rowModel.get(0).glyphs.trim(), "")
+    }
+
+    function test_deadlines() {
+        const scheduler = Scheduler.createScheduler()
+        compare(scheduler.tick(59900, 4).delay, 100)
+        const midnight = scheduler.tick(60000, 4)
+        verify(midnight.clock)
+        verify(!midnight.draw)
+        const late = scheduler.tick(60600, 4)
+        compare(late.elapsedSeconds, 0.7)
+        compare(late.delay, 250)
+        scheduler.suspend()
+        const wake = scheduler.tick(900000, 4)
+        verify(wake.draw && wake.clock)
+        compare(wake.elapsedSeconds, late.elapsedSeconds)
+        compare(scheduler.tick(900001, 0).delay, 59999)
+    }
+
+    function verifyException(callback) {
+        let threw = false
+        try { callback() } catch (error) { threw = true }
+        verify(threw)
+    }
+}
