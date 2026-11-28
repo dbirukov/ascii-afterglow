@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "local.asciiafterglow",
+        "Name": "ASCII Afterglow",
+        "Description": "Terminal-style procedural artwork and clock",
+        "Version": "0.1.0",
+        "License": "MIT"
+    }
+}
