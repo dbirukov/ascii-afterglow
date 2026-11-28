@@ -80,6 +80,11 @@ Item {
     Column {
         id: artwork
         anchors.centerIn: parent
+        // Linear filtering softens the lower-resolution layer when it is enlarged.
+        // Qt's software layer can clip transformed text at fractional display scales.
+        layer.enabled: root.mirroredKana && GraphicsInfo.api !== GraphicsInfo.Software
+        layer.smooth: true
+        layer.textureSize: Qt.size(Math.max(1, Math.ceil(width / 2)), Math.max(1, Math.ceil(height / 2)))
         transform: Scale {
             origin.x: artwork.width / 2
             xScale: root.mirroredKana ? -1 : 1
