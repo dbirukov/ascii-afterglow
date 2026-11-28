@@ -20,7 +20,8 @@ Rectangle {
     readonly property bool running: visible && !paused && Window.window !== null
         && Window.window.visibility !== Window.Hidden && Window.window.visibility !== Window.Minimized
     readonly property var scene: catalog.find(entry => entry.id === mode)
-    readonly property bool frameDriven: previewMode && running && !!scene && !failed
+    readonly property bool useAnimationFrames: previewMode || sceneFpsOverride > 0
+    readonly property bool frameDriven: useAnimationFrames && running && !!scene && !failed
     readonly property color foreground: paletteName === "amber" ? "#DBAD62"
         : paletteName === "cyan" ? "#81BFBF" : "#64B878"
     readonly property bool builtInClock: clockSource !== "host"
@@ -62,7 +63,7 @@ Rectangle {
                 return
             }
         }
-        if (!renderEveryFrame && tick.delay > 0) {
+        if (!(useAnimationFrames && activeScene) && tick.delay > 0) {
             deadline.interval = tick.delay
             deadline.restart()
         } else {

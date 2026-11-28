@@ -94,11 +94,11 @@ TestCase {
 
     function test_smoothDeadline() {
         const scheduler = Scheduler.createScheduler()
-        compare(scheduler.tick(0, 30, true, false).delay, 34)
-        verify(!scheduler.tick(32, 30, false, false).draw)
-        const next = scheduler.tick(34, 30, false, false)
+        compare(scheduler.tick(0, 60, true, false).delay, 17)
+        verify(!scheduler.tick(16, 60, false, false).draw)
+        const next = scheduler.tick(17, 60, false, false)
         verify(next.draw)
-        compare(next.delay, 33)
+        compare(next.delay, 17)
     }
 
     function verifyException(callback) {

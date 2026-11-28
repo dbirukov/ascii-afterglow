@@ -61,6 +61,6 @@ Kirigami.FormLayout {
         id: smooth
         objectName: "smoothAnimation"
         enabled: animate.checked && root.cfg_Scene !== "quiet-clock"
-        text: qsTr("Smooth animation (30 fps target)")
+        text: qsTr("Smooth animation (60 fps target)")
     }
 }

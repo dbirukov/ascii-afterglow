@@ -2,23 +2,23 @@
 
 ASCII Afterglow is a KDE Plasma 6 lock-screen wallpaper and standalone preview. It draws nine procedural ASCII scenes and a quiet clock using the system monospace font. KDE manages locking, authentication and display power. The wallpaper begins when KDE shows the lock screen.
 
-**Release status.** Version 0.2.0 was tested with Plasma 6.6.6, KScreenLocker 6.6.5 and Qt 6.10.2. Lock-screen animation is opt-in. It continued after a virtual Wayland DPMS-off request, so sleeping-output quiescence and power targets remain open. Version 0.2.1 adds a 30 fps target as an opt-in. The standalone preview starts with the torus. See [qualification results](docs/qualification-0.2.0.md) for tested paths and remaining hardware checks.
+**Release status.** Version 0.2.0 was tested with Plasma 6.6.6, KScreenLocker 6.6.5 and Qt 6.10.2. Lock-screen animation is opt-in. It continued after a virtual Wayland DPMS-off request, so sleeping-output quiescence and power targets remain open. Version 0.2.2 raises the opt-in Smooth animation target to 60 fps. The standalone preview starts with the torus. See [qualification results](docs/qualification-0.2.0.md) for tested paths and remaining hardware checks.
 
 ## Install on Plasma 6
 
 Use a Plasma 6 Wayland session with Breeze, KPackage 6 and the distro's Qt Quick, Plasma and Kirigami QML imports. The tested toolchain is listed above. If building from source, run `./scripts/package.sh` with Node.js and Python 3 to create the ZIP.
 
 ```sh
-kpackagetool6 --type Plasma/Wallpaper --install ./dist/ascii-afterglow-0.2.1.zip
+kpackagetool6 --type Plasma/Wallpaper --install ./dist/ascii-afterglow-0.2.2.zip
 kpackagetool6 --type Plasma/Wallpaper --show local.asciiafterglow
 ```
 
-In **System Settings → Security & Privacy → Screen Locking → Appearance**, record your previous wallpaper, choose **ASCII Afterglow** and apply. By default it supplies a black backdrop for the lock screen's own clock. For a test session, select **Enable experimental animation on the lock screen**, then choose a scene. Enable **Smooth animation (30 fps target)** for more frequent updates. This may increase power use. Choose green, amber or pale cyan and either the lock-screen clock or the built-in 24-hour clock. The built-in clock adds its own text while KDE still controls the shell's clock and prompt. Try **Quiet clock** for reduced motion.
+In **System Settings → Security & Privacy → Screen Locking → Appearance**, record your previous wallpaper, choose **ASCII Afterglow** and apply. By default it supplies a black backdrop for the lock screen's own clock. For a test session, select **Enable experimental animation on the lock screen**, then choose a scene. Enable **Smooth animation (60 fps target)** for more frequent updates. This may increase power use. Choose green, amber or pale cyan and either the lock-screen clock or the built-in 24-hour clock. The built-in clock adds its own text while KDE still controls the shell's clock and prompt. Try **Quiet clock** for reduced motion.
 
 For a newer version, substitute its ZIP into the upgrade command. To remove ASCII Afterglow, select and apply your previous wallpaper first.
 
 ```sh
-kpackagetool6 --type Plasma/Wallpaper --upgrade ./dist/ascii-afterglow-0.2.1.zip
+kpackagetool6 --type Plasma/Wallpaper --upgrade ./dist/ascii-afterglow-0.2.2.zip
 kpackagetool6 --type Plasma/Wallpaper --remove local.asciiafterglow
 ```
 
