@@ -9,7 +9,7 @@ ASCII Afterglow is a KDE Plasma 6 lock-screen wallpaper and standalone preview. 
 Use a Plasma 6 Wayland session with Breeze, KPackage 6 and the distro's Qt Quick, Plasma and Kirigami QML imports. The tested toolchain is listed above. If building from source, run `./scripts/package.sh` with Node.js and Python 3 to create the ZIP.
 
 ```sh
-kpackagetool6 --type Plasma/Wallpaper --install ./dist/ascii-afterglow-0.3.1.zip
+kpackagetool6 --type Plasma/Wallpaper --install ./dist/ascii-afterglow-0.3.2.zip
 kpackagetool6 --type Plasma/Wallpaper --show local.asciiafterglow
 ```
 
@@ -18,13 +18,13 @@ In **System Settings → Security & Privacy → Screen Locking → Appearance**,
 For a newer version, substitute its ZIP into the upgrade command. To remove ASCII Afterglow, select and apply your previous wallpaper first.
 
 ```sh
-kpackagetool6 --type Plasma/Wallpaper --upgrade ./dist/ascii-afterglow-0.3.1.zip
+kpackagetool6 --type Plasma/Wallpaper --upgrade ./dist/ascii-afterglow-0.3.2.zip
 kpackagetool6 --type Plasma/Wallpaper --remove local.asciiafterglow
 ```
 
 ## Matrix glyphs
 
-Matrix uses standard half-width katakana, digits and punctuation flipped horizontally, with slower streams and less frequent glyph changes. Simon Whiteley described drawing katakana, numerals and punctuation for the 1999 film, then flipping the glyphs for the effect. The scene uses the installed `Noto Sans Mono CJK JP` font (`fonts-noto-cjk` on Ubuntu) and Qt font fallback. [Simon Whiteley’s account at Ausfilm](https://www.ausfilm.com.au/news/20-years-ago-pop-culture-history-was-written-in-australia-with-the-matrix/) · [Whiteley and Justen Marshall interview](https://beforesandafters.com/2019/03/27/secrets-of-the-matrix-code/)
+Matrix uses standard half-width katakana, digits and punctuation flipped horizontally, with slower streams, less frequent glyph changes, and a faint phosphor-style halo around each glyph. Simon Whiteley described drawing katakana, numerals and punctuation for the 1999 film, then flipping the glyphs for the effect. The scene uses the installed `Noto Sans Mono CJK JP` font (`fonts-noto-cjk` on Ubuntu) and Qt font fallback. [Simon Whiteley’s account at Ausfilm](https://www.ausfilm.com.au/news/20-years-ago-pop-culture-history-was-written-in-australia-with-the-matrix/) · [Whiteley and Justen Marshall interview](https://beforesandafters.com/2019/03/27/secrets-of-the-matrix-code/)
 
 ## Preview and test
 

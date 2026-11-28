@@ -69,7 +69,9 @@ Item {
     component Ink: Text {
         anchors.fill: parent
         verticalAlignment: root.fillViewport ? Text.AlignVCenter : Text.AlignTop
-        color: root.foreground
+        color: root.mirroredKana ? Qt.darker(root.foreground, 1.12) : root.foreground
+        style: root.mirroredKana ? Text.Outline : Text.Normal
+        styleColor: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.20)
         font: root.renderFont
         textFormat: Text.PlainText
         wrapMode: Text.NoWrap
