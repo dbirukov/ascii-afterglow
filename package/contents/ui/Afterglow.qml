@@ -118,7 +118,7 @@ Rectangle {
         anchors.fill: clock
         anchors.margins: -5
         color: "black"
-        visible: root.previewMode && clock.visible
+        visible: clock.visible
         z: 1
     }
 
@@ -137,12 +137,8 @@ Rectangle {
 
     Components.GridView {
         id: grid
-        x: root.previewMode ? 0 : root.margin
-        y: root.previewMode ? 0 : clock.visible
-            ? Math.min(root.height, clock.y + clock.height + root.margin) : root.margin
-        width: root.previewMode ? root.width : Math.max(0, root.width - 2 * root.margin)
-        height: root.previewMode ? root.height : Math.max(0, root.height - y - root.margin)
-        fillViewport: root.previewMode
+        anchors.fill: parent
+        fillViewport: true
         foreground: root.foreground
         visible: root.scene !== undefined && !root.failed
         onColsChanged: root.dispatch(true)

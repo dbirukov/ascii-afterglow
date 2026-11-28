@@ -40,10 +40,11 @@ Item {
             lines.remove(rows, lines.count - rows)
         for (let row = 0; row < rows; row++) {
             const line = result.lines[row]
+            const shades = result.shades[row]
             if (row >= lines.count)
-                lines.append({ glyphs: line })
-            else if (lines.get(row).glyphs !== line)
-                lines.setProperty(row, "glyphs", line)
+                lines.append({ glyphs: line, shades })
+            else if (lines.get(row).glyphs !== line || lines.get(row).shades !== shades)
+                lines.set(row, { glyphs: line, shades })
         }
         return result.failure
     }
@@ -64,21 +65,47 @@ Item {
 
     ListModel { id: lines }
 
+    component Ink: Text {
+        anchors.fill: parent
+        verticalAlignment: root.fillViewport ? Text.AlignVCenter : Text.AlignTop
+        color: root.foreground
+        font: root.renderFont
+        textFormat: Text.PlainText
+        wrapMode: Text.NoWrap
+    }
+
     Column {
         anchors.centerIn: parent
-        width: root.fillViewport ? root.width : implicitWidth
 
         Repeater {
             model: lines
-            Text {
+            Item {
+                id: row
                 required property string glyphs
+                required property string shades
+                width: root.fillViewport ? root.width : bright.implicitWidth
                 height: root.rowPitch
-                verticalAlignment: root.fillViewport ? Text.AlignVCenter : Text.AlignTop
-                text: glyphs
-                color: root.foreground
-                font: root.renderFont
-                textFormat: Text.PlainText
-                wrapMode: Text.NoWrap
+
+                Ink {
+                    id: bright
+                    text: row.shades ? Grid.shadeLayer(row.glyphs, row.shades, "3") : row.glyphs
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    active: row.shades.length > 0
+                    sourceComponent: Item {
+                        Ink {
+                            opacity: 0.65
+                            text: Grid.shadeLayer(row.glyphs, row.shades, "2")
+                        }
+
+                        Ink {
+                            opacity: 0.35
+                            text: Grid.shadeLayer(row.glyphs, row.shades, "1")
+                        }
+                    }
+                }
             }
         }
     }

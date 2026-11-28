@@ -29,10 +29,10 @@ TestCase {
 
     function test_golden_data() {
         return [
-            { tag: "torus-start", scene: 0, phase: 0, row: 4, golden: "   2AX,..,XA2   " },
-            { tag: "torus-turned", scene: 0, phase: 2, row: 4, golden: "   AHGSSSMA3    " },
-            { tag: "waves-start", scene: 1, phase: 0, row: 4, golden: "*~.-~~+=-.-~+*+ " },
-            { tag: "waves-turned", scene: 1, phase: 2, row: 4, golden: " -==#~.-==++~..-" }
+            { tag: "torus-start", scene: 0, phase: 0, row: 4, golden: " h2Xi,X   s2335X" },
+            { tag: "torus-turned", scene: 0, phase: 2, row: 4, golden: " MG#S#GSGGHMh3A " },
+            { tag: "waves-start", scene: 1, phase: 0, row: 4, golden: "*~~~~=++~-.-++**" },
+            { tag: "waves-turned", scene: 1, phase: 2, row: 4, golden: ".~+*#*=~=~=++~.." }
         ]
     }
 
@@ -112,7 +112,8 @@ TestCase {
         const win = createTemporaryObject(component, testCase)
         const view = win.contentItem.children.find(item => item.previewMode === true)
         verify(view)
-        view.mode = "rain"
+        view.mode = "matrix"
+        tryVerify(() => view.rowModel.count > 0 && view.rowModel.get(0).shades !== "")
         const startingFrame = view.frames
         const startingCallbacks = view.callbacks
         tryVerify(() => view.frames >= startingFrame + 12, 700)

@@ -6,12 +6,11 @@ export const scene = {
     label: "Pendulum trace",
     fps: 4,
     draw(frame, put) {
-        const { cols, rows, elapsedSeconds, cellAspect } = frame;
+        const { cols, rows, elapsedSeconds } = frame;
         const centerX = (cols - 1) / 2;
         const centerY = (rows - 1) / 2;
-        const span = Math.min((cols - 1) * cellAspect, rows - 1);
-        const width = 0.47 * (span / cellAspect);
-        const height = 0.4 * span;
+        const width = 0.94 * centerX;
+        const height = 0.88 * centerY;
         const head = elapsedSeconds * 0.62 % (2 * Math.PI);
         const samples = 4 * Math.max(cols, rows);
         for (let sample = 0; sample <= samples; sample++) {

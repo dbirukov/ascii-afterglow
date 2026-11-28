@@ -7,7 +7,7 @@ export const scene = {
         const { cols, rows, elapsedSeconds, cellAspect } = frame;
         const centerX = (cols - 1) / 2;
         const centerY = (rows - 1) / 2;
-        const size = 0.26 * Math.min((cols - 1) * cellAspect, rows - 1);
+        const scale = 1.28 * Math.min((cols - 1) * cellAspect, rows - 1);
         const pitch = elapsedSeconds * 0.43 + 0.4;
         const yaw = elapsedSeconds * 0.61 + 0.6;
         const cosPitch = Math.cos(pitch);
@@ -21,10 +21,12 @@ export const scene = {
             const z = index & 4 ? 1 : -1;
             const tiltedY = y * cosPitch - z * sinPitch;
             const tiltedZ = y * sinPitch + z * cosPitch;
+            const depth = tiltedZ * cosYaw - x * sinYaw;
+            const perspective = scale / (5 - depth);
             vertices.push({
-                x: centerX + (x * cosYaw + tiltedZ * sinYaw) * (size / cellAspect),
-                y: centerY + tiltedY * size,
-                depth: tiltedZ * cosYaw - x * sinYaw
+                x: centerX + (x * cosYaw + tiltedZ * sinYaw) * perspective / cellAspect,
+                y: centerY + tiltedY * perspective,
+                depth
             });
         }
 

@@ -51,6 +51,26 @@ TestCase {
         compare(grid.render(throwing, 0, 0, 0.5).lines, ["   "])
     }
 
+    function test_shading() {
+        const grid = Grid.createGrid(4, 1)
+        const shaded = { draw: (frame, put) => {
+            put(0, 0, "<", 1)
+            put(1, 0, "&", 2)
+            put(2, 0, ">")
+            put(3, 0, "X", 1)
+            put(3, 0, "#")
+        }}
+        const result = grid.render(shaded, 0, 0, 0.5)
+        compare(result.lines, ["<&>#"])
+        compare(result.shades, ["1233"])
+        compare(Grid.shadeLayer(result.lines[0], result.shades[0], "1"), "<   ")
+        compare(Grid.shadeLayer(result.lines[0], result.shades[0], "2"), " &  ")
+        compare(Grid.shadeLayer(result.lines[0], result.shades[0], "3"), "  >#")
+        const invalid = { draw: (frame, put) => put(0, 0, "X", 4) }
+        verify(grid.render(invalid, 0, 0, 0.5).failure)
+        compare(grid.render(null, 0, 0, 0.5).shades, [""])
+    }
+
     function test_gridView() {
         const view = createTemporaryObject(gridView, this)
         verify(view.cols <= 96 && view.rows <= 40 && view.cellAspect > 0)

@@ -15,9 +15,9 @@ Use one JavaScript ES module per animated scene. Ship reviewed modules inside th
 
 Place modules under `package/contents/ui/scenes/`. The parent directory’s `catalog.mjs` imports each named module using a literal relative path and lists its exported descriptor. Both chooser and preview consume this catalog. Persist the stable ID in settings. Labels can change; published IDs stay stable. Reserve `quiet-clock` for the built-in fallback, which requires no scene code.
 
-Each module exports `scene` with integer `apiVersion: 1`, unique lowercase hyphenated ID, display label, integer `fps` from 1 through 6, and `draw(frame, put)`. The host may lower the frame rate. The frame exposes integer `cols`, `rows`, unsigned 32-bit `seed`, nonnegative active `elapsedSeconds`, and `cellAspect` (glyph width divided by line height). The host supplies the drawable area after reserving clock space. The module calculates a complete frame from these values. Scene time skips missed updates while visible and freezes during suspension.
+Each module exports `scene` with integer `apiVersion: 1`, unique lowercase hyphenated ID, display label, integer `fps` from 1 through 6, and `draw(frame, put)`. The host may lower the frame rate. The frame exposes integer `cols`, `rows`, unsigned 32-bit `seed`, nonnegative active `elapsedSeconds`, and `cellAspect` (glyph width divided by line height). The host supplies the drawable area. The built-in clock is drawn over the canvas with a black backing. The module calculates a complete frame from these values. Scene time skips missed updates while visible and freezes during suspension.
 
-The host starts with a blank buffer. A synchronous `put(x, y, glyph)` writes one printable ASCII character at integer grid coordinates starting at the top left. Ignore out-of-bounds writes. Invalid glyphs or noninteger coordinates are contract errors. Last write to a cell wins. The host owns buffer reuse, row comparison, screen presentation and palette. A scene may use bounded scratch storage private to a draw call. Never retain frame arguments or mutable module-level scene state across outputs.
+The host starts with a blank buffer. A synchronous `put(x, y, glyph, intensity = 3)` writes one printable ASCII character at integer grid coordinates starting at the top left. Ignore out-of-bounds writes. The optional intensity is an integer from 1 (dim) through 3 (full palette color). Three-argument calls keep their original appearance. Invalid glyphs, coordinates or intensities are contract errors. Last write to a cell wins. The host owns buffer reuse, row comparison, screen presentation and palette. A scene may use bounded scratch storage private to a draw call. Never retain frame arguments or mutable module-level scene state across outputs.
 
 ### Example author workflow
 
@@ -36,7 +36,7 @@ export const scene = {
 };
 ```
 
-1. Save the module as `scenes/star-sweep.mjs`. Import its descriptor in the catalog and append it to the ordered list. Do not edit the stock ten modes to try the example.
+1. Save the module as `scenes/star-sweep.mjs`. Import its descriptor in the catalog and append it to the ordered list. Do not edit the bundled modes to try the example.
 2. Add a golden grid test. A 5 × 3 frame at four seconds has a single star at (2, 1). Run the same fixture twice and interleave draws at two output sizes to catch shared state.
 3. Run `qml preview/Main.qml`, select the scene, resize it and suspend/resume. Check visible cadence and sleeping-output callbacks using the same protocol as a bundled scene.
 4. Increase the package version, run `./scripts/package.sh`, and install or upgrade the resulting ZIP in a disposable profile using the [install instructions](../README.md#install-on-plasma-6), select the new entry, relock, and verify that the selection survives restart.

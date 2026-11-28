@@ -9,7 +9,9 @@ import { scene as rain } from "./scenes/rain.mjs";
 import { scene as pendulumTrace } from "./scenes/pendulum-trace.mjs";
 import { scene as ripplePool } from "./scenes/ripple-pool.mjs";
 
-export const scenes = [torus, waves, wireCube, orbitRings, starField, dunes, rain, pendulumTrace, ripplePool];
+import { scene as matrix } from "./scenes/matrix.mjs";
+
+export const scenes = [torus, waves, wireCube, orbitRings, starField, dunes, rain, pendulumTrace, ripplePool, matrix];
 
 export function validate(catalog) {
     const ids = new Set(["quiet-clock"]);

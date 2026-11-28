@@ -7,11 +7,57 @@ TestCase {
 
     function test_descriptors() {
         Catalog.validate(Catalog.scenes)
-        compare(Catalog.scenes.slice(0, 9).map(entry => entry.id), [
+        compare(Catalog.scenes.slice(0, 10).map(entry => entry.id), [
             "torus", "waves", "wire-cube", "orbit-rings", "star-field", "dunes",
-            "rain", "pendulum-trace", "ripple-pool"
+            "rain", "pendulum-trace", "ripple-pool", "matrix"
         ])
         compare(Catalog.choices().pop().id, "quiet-clock")
+    }
+
+    function test_matrixChangesCharactersAndBrightness() {
+        const matrix = Catalog.scenes.find(scene => scene.id === "matrix")
+        const grid = Grid.createGrid(96, 40)
+        const first = grid.render(matrix, 0, 23, 0.5)
+        const second = grid.render(matrix, 0.17, 23, 0.5)
+        const firstCells = first.lines.join("")
+        const secondCells = second.lines.join("")
+        const firstShades = first.shades.join("")
+        const secondShades = second.shades.join("")
+        verify(firstCells.replace(/ /g, "").length > 1300)
+        for (const tier of ["1", "2", "3"])
+            verify(firstShades.includes(tier))
+        verify(firstCells.split("").some((glyph, index) =>
+            glyph !== " " && secondCells[index] !== " " && glyph !== secondCells[index]))
+        verify(firstShades !== secondShades)
+    }
+
+    function test_fieldCoverage() {
+        const fields = ["waves", "star-field", "dunes", "rain", "pendulum-trace", "ripple-pool", "matrix"]
+        for (const [cols, rows, aspect] of [[96, 40, 0.75], [50, 40, 0.6]]) {
+            const grid = Grid.createGrid(cols, rows)
+            for (const id of fields) {
+                const scene = Catalog.scenes.find(entry => entry.id === id)
+                let left = cols
+                let right = 0
+                let top = rows
+                let bottom = 0
+                for (const phase of [0.1, 1.8, 4.3]) {
+                    const lines = grid.render(scene, phase, 372042, aspect).lines
+                    lines.forEach((line, y) => {
+                        for (let x = 0; x < cols; x++) {
+                            if (line[x] !== " ") {
+                                left = Math.min(left, x)
+                                right = Math.max(right, x)
+                                top = Math.min(top, y)
+                                bottom = Math.max(bottom, y)
+                            }
+                        }
+                    })
+                }
+                verify(right - left + 1 >= cols * 0.9, id + " width")
+                verify(bottom - top + 1 >= rows * 0.7, id + " height")
+            }
+        }
     }
 
     function test_shapes_data() {
